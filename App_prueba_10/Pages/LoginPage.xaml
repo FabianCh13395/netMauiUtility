@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="App_prueba_10.Pages.LoginPage"
+             xmlns:vm="clr-namespace:App_prueba_10.ViewModels"
+             x:DataType="vm:LoginViewModelTwo"
+             Title="">
+    <ContentPage.Content>
+        <ScrollView Padding="30">
+            <VerticalStackLayout Spacing="15">
+
+                <Label Text="Iniciar sesión" FontSize="26" FontAttributes="Bold"
+                       HorizontalOptions="Center"/>
+
+                <Entry Placeholder="Correo electrónico"
+                       Text="{Binding Email.Value}"
+                       Keyboard="Email"/>
+                <Label Text="{Binding Email.ErrorMessage}" 
+                       TextColor="Red" IsVisible="{Binding Password.IsValid, 
+                   Converter={StaticResource InverseBoolConverter}}" />
+
+                <Entry Placeholder="Contraseña"
+                       Text="{Binding Password.Value}"
+                       IsPassword="True"/>
+                <Label Text="{Binding Password.ErrorMessage}" 
+                       TextColor="Red" IsVisible="{Binding Password.IsValid, 
+                   Converter={StaticResource InverseBoolConverter}}" />
+
+                <Button Text="Ingresar"
+                        Command="{Binding LoginCommand}"
+                        IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"/>
+            
+                <Label Text="{Binding ErrorMessage}" TextColor="Red"
+                       />
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </ContentPage.Content>
+</ContentPage>

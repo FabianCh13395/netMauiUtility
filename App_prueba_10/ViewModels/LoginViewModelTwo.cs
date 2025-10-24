@@ -1,0 +1,72 @@
+using App_prueba_10.Services.Interfaces;
+using App_prueba_10.Validaciones;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace App_prueba_10.ViewModels;
+
+public partial class LoginViewModelTwo:ObservableObject
+{
+    private readonly INavigationServiceBook _navigationServiceBook;
+    private readonly IAuthService _authService;
+    private readonly ILoadingService _loadingService;
+
+    [ObservableProperty]
+    private ValidacionObjeto<string> email = new();
+    [ObservableProperty]
+    private ValidacionObjeto<string> password = new();
+    [ObservableProperty] private bool isBusy;
+    [ObservableProperty] private string errorMessage;
+
+    public LoginViewModelTwo(INavigationServiceBook navigationServiceBook,IAuthService authService,ILoadingService loadingService)
+    {
+        _navigationServiceBook = navigationServiceBook;
+        _authService = authService;
+        _loadingService = loadingService;
+        
+        
+        // Configuramos las reglas de validación
+        Email.Validations.Add(new ValidarCampoVacio<string>() { ValidationMessage = "El correo es obligatorio." });
+        Email.Validations.Add(new EmailRule<string> { ValidationMessage = "Formato de correo inválido." });
+
+        Password.Validations.Add(new ValidarCampoVacio<string>() { ValidationMessage = "La contraseña es obligatoria." });
+        Password.Validations.Add(new PasswordRule<string> { ValidationMessage = "Debe tener 8 caracteres, 1 mayúscula, 1 número y 1 símbolo." });
+    }
+
+    [RelayCommand]
+    private async Task LoginAsync()
+    {
+        if(IsBusy) return;
+        IsBusy = true;
+        ErrorMessage=string.Empty;
+        try
+        {
+            await _loadingService.MostrarAsync("Validando Credenciales..");
+            bool isEmailValid = Email.Validate();
+            bool isPasswordValid = Password.Validate();
+
+            if (!isEmailValid || !isPasswordValid)
+            {
+                ErrorMessage = "Por favor, corrige los errores.";
+                return;
+            }
+
+            var ok = await _authService.LoginAsync(Email.Value, Password.Value);
+            
+            if (ok)
+            {
+                await _navigationServiceBook.NavigateToAsync<ProductListViewModel>();
+            }
+            else
+            {
+                ErrorMessage = "Credenciales incorrectas.";
+            }
+
+        }
+        finally
+        {
+            await _loadingService.OcultarAsync();
+            IsBusy=false;
+        }
+    }
+}
