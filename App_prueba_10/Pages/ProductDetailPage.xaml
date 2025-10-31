@@ -6,6 +6,8 @@
              Title="{Binding Product.Title}"
              xmlns:vm="clr-namespace:App_prueba_10.ViewModels"
              x:DataType="vm:ProductDetailViewModel"
+             NavigationPage.HasBackButton="true" 
+             Shell.NavBarIsVisible="true"
              >
     <ContentPage.Content>
         <ScrollView>

@@ -1,3 +1,5 @@
+using App_prueba_10.Pages;
+using App_prueba_10.Pages.Controls;
 using App_prueba_10.Services.Interfaces;
 using App_prueba_10.Validaciones;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -9,7 +11,7 @@ public partial class LoginViewModelTwo:ObservableObject
 {
     private readonly INavigationServiceBook _navigationServiceBook;
     private readonly IAuthService _authService;
-    private readonly ILoadingService _loadingService;
+    private readonly IPopupService _loadingService;
 
     [ObservableProperty]
     private ValidacionObjeto<string> email = new();
@@ -18,7 +20,7 @@ public partial class LoginViewModelTwo:ObservableObject
     [ObservableProperty] private bool isBusy;
     [ObservableProperty] private string errorMessage;
 
-    public LoginViewModelTwo(INavigationServiceBook navigationServiceBook,IAuthService authService,ILoadingService loadingService)
+    public LoginViewModelTwo(INavigationServiceBook navigationServiceBook,IAuthService authService,IPopupService loadingService)
     {
         _navigationServiceBook = navigationServiceBook;
         _authService = authService;
@@ -36,12 +38,14 @@ public partial class LoginViewModelTwo:ObservableObject
     [RelayCommand]
     private async Task LoginAsync()
     {
+        var loading = new PopLoading();
         if(IsBusy) return;
         IsBusy = true;
         ErrorMessage=string.Empty;
         try
         {
-            await _loadingService.MostrarAsync("Validando Credenciales..");
+            
+            _loadingService.ShowPopup(loading);
             bool isEmailValid = Email.Validate();
             bool isPasswordValid = Password.Validate();
 
@@ -55,7 +59,8 @@ public partial class LoginViewModelTwo:ObservableObject
             
             if (ok)
             {
-                await _navigationServiceBook.NavigateToAsync<ProductListViewModel>();
+                // await _navigationServiceBook.NavigateToAsync<ProductListViewModel>();
+                await Shell.Current.GoToAsync(nameof(ProductListPage));
             }
             else
             {
@@ -65,7 +70,7 @@ public partial class LoginViewModelTwo:ObservableObject
         }
         finally
         {
-            await _loadingService.OcultarAsync();
+            _loadingService.ClosePopup(loading);
             IsBusy=false;
         }
     }

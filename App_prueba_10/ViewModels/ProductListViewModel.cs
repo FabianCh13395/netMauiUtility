@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using App_prueba_10.Models;
+using App_prueba_10.Pages.Controls;
 using App_prueba_10.Services.Interfaces;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,7 +11,7 @@ public partial class ProductListViewModel:ObservableObject
 {
     private readonly IProductService _productService;
     private readonly INavigationServiceBook _serviceBook;
-    private readonly ILoadingService _loadingService;
+    private readonly IPopupService _loadingService;
 
     [ObservableProperty]
     private bool isBusy;
@@ -18,7 +19,7 @@ public partial class ProductListViewModel:ObservableObject
     [ObservableProperty]
     private ObservableCollection<Product> _products = [];
 
-    public ProductListViewModel(IProductService productService, INavigationServiceBook serviceBook, ILoadingService loadingService)
+    public ProductListViewModel(IProductService productService, INavigationServiceBook serviceBook, IPopupService loadingService)
     {
         _productService = productService;
         _serviceBook = serviceBook;
@@ -29,8 +30,9 @@ public partial class ProductListViewModel:ObservableObject
     [RelayCommand]
     public async Task CargaProductosAsync()
     {
+        var loading = new PopLoading();
         if(IsBusy) return;
-        await _loadingService.MostrarAsync("Cargando Productos");
+        _loadingService.ShowPopup(loading);
         try
         {
             IsBusy = true;
@@ -44,7 +46,7 @@ public partial class ProductListViewModel:ObservableObject
         }
         finally
         {
-            await _loadingService.OcultarAsync();
+            _loadingService.ClosePopup(loading);
             IsBusy=false;
         }
     }

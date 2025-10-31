@@ -3,8 +3,9 @@ using App_prueba_10.Services;
 using App_prueba_10.Services.Interfaces;
 using App_prueba_10.Validaciones;
 using App_prueba_10.ViewModels;
-
+using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
+using IPopupService = App_prueba_10.Services.Interfaces.IPopupService;
 
 
 namespace App_prueba_10;
@@ -16,6 +17,7 @@ public static class MauiProgram
         var builder = MauiApp.CreateBuilder();
         builder
             .UseMauiApp<App>()
+            .UseMauiCommunityToolkit()
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -35,6 +37,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<INavigationServiceBook, NavigationServiceBook>();
         builder.Services.AddSingleton<IAuthService, AuthService>();
         builder.Services.AddSingleton<ILoadingService, LoadingService>();
+        builder.Services.AddTransient<IPopupService, PopupService>();
         return builder.Build();
     }
 }
